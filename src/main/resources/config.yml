@@ -1,0 +1,20 @@
+# Configuración de FogataRelajante
+
+# Radio en bloques alrededor de la fogata encendida
+radio-bloques: 4
+
+# Tiempo necesario junto a la fogata (en segundos) -> 600 = 10 minutos
+tiempo-requerido-segundos: 600
+
+# Tiempo de espera (cooldown) antes de volver a recibir el beneficio (en segundos) -> 1800 = 30 minutos
+cooldown-segundos: 1800
+
+# Duración de los efectos otorgados (en segundos) -> 120 = 2 minutos
+duracion-efectos-segundos: 120
+
+# Nivel de los efectos (0 = Nivel I, 1 = Nivel II, etc.)
+nivel-regeneracion: 0
+nivel-lentitud: 0
+
+# Mensaje que recibe el jugador al completarse el descanso
+mensaje-relajacion: "&aEl ambiente de la fogata te relaja y cura tu cansancio."
