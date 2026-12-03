@@ -1,0 +1,13 @@
+name: FogataRelajante
+version: 1.0
+main: com.servidor.fogatarelajante.FogataRelajante
+api-version: 1.18
+commands:
+  fogatareload:
+    description: Recarga la configuracion de FogataRelajante.
+    usage: /fogatareload
+    permission: fogatarelajante.admin
+permissions:
+  fogatarelajante.admin:
+    description: Permite recargar la configuracion.
+    default: op
