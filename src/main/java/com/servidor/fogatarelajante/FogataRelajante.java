@@ -39,6 +39,9 @@ public class FogataRelajante extends JavaPlugin implements CommandExecutor {
         saveDefaultConfig();
         cargarConfiguracion();
 
+        if (getCommand("fogatadar") != null) {
+            getCommand("fogatadar").setExecutor(this);
+        }
         if (getCommand("fogatareload") != null) {
             getCommand("fogatareload").setExecutor(this);
         }
@@ -52,7 +55,6 @@ public class FogataRelajante extends JavaPlugin implements CommandExecutor {
                 for (Player jugador : Bukkit.getOnlinePlayers()) {
                     UUID uuid = jugador.getUniqueId();
 
-                    // Verificar cooldown
                     if (cooldowns.containsKey(uuid)) {
                         long pasado = (ahora - cooldowns.get(uuid)) / 1000;
                         if (pasado < cooldownSegundos) {
@@ -72,7 +74,6 @@ public class FogataRelajante extends JavaPlugin implements CommandExecutor {
                             segundosEnFogata.put(uuid, acumulado);
                         }
                     } else {
-                        // Si se aleja o se apaga la fogata, se reinicia el contador
                         segundosEnFogata.remove(uuid);
                     }
                 }
@@ -130,11 +131,31 @@ public class FogataRelajante extends JavaPlugin implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (command.getName().equalsIgnoreCase("fogatareload")) {
+        String cmd = command.getName().toLowerCase();
+
+        if (cmd.equals("fogatareload")) {
             cargarConfiguracion();
             sender.sendMessage(ChatColor.GREEN + "[FogataRelajante] Configuración recargada.");
             return true;
         }
+
+        if (cmd.equals("fogatadar")) {
+            if (args.length < 1) {
+                sender.sendMessage(ChatColor.RED + "Uso: /fogatadar <jugador>");
+                return true;
+            }
+
+            Player objetivo = Bukkit.getPlayer(args[0]);
+            if (objetivo == null || !objetivo.isOnline()) {
+                sender.sendMessage(ChatColor.RED + "El jugador " + args[0] + " no está en línea.");
+                return true;
+            }
+
+            aplicarBeneficio(objetivo);
+            sender.sendMessage(ChatColor.GREEN + "[FogataRelajante] Efecto aplicado inmediatamente a " + objetivo.getName() + ".");
+            return true;
+        }
+
         return false;
     }
 }
