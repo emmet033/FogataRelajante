@@ -2,10 +2,12 @@ package com.servidor.fogatarelajante;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameRule;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.Lightable;
 import org.bukkit.command.Command;
@@ -30,6 +32,12 @@ public class FogataRelajante extends JavaPlugin implements CommandExecutor {
     private int nivelRegen;
     private int nivelLentitud;
     private String mensajeRelajacion;
+
+    // Variables para el efecto de Cold Sweat
+    private boolean modEfectoActivado;
+    private String modEfectoId;
+    private int modEfectoDuracion;
+    private int modEfectoNivel;
 
     private final Map<UUID, Integer> segundosEnFogata = new HashMap<>();
     private final Map<UUID, Long> cooldowns = new HashMap<>();
@@ -91,6 +99,13 @@ public class FogataRelajante extends JavaPlugin implements CommandExecutor {
         this.duracionEfectos = getConfig().getInt("duracion-efectos-segundos", 120);
         this.nivelRegen = getConfig().getInt("nivel-regeneracion", 0);
         this.nivelLentitud = getConfig().getInt("nivel-lentitud", 0);
+
+        // Configuración del efecto de mod
+        this.modEfectoActivado = getConfig().getBoolean("efecto-mod.activado", true);
+        this.modEfectoId = getConfig().getString("efecto-mod.id-efecto", "cold_sweat:grace");
+        this.modEfectoDuracion = getConfig().getInt("efecto-mod.duracion-segundos", 120);
+        this.modEfectoNivel = getConfig().getInt("efecto-mod.nivel", 0);
+
         this.mensajeRelajacion = ChatColor.translateAlternateColorCodes('&',
                 getConfig().getString("mensaje-relajacion", "&aEl ambiente de la fogata te relaja y cura tu cansancio."));
     }
@@ -123,6 +138,23 @@ public class FogataRelajante extends JavaPlugin implements CommandExecutor {
         int ticks = duracionEfectos * 20;
         jugador.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, ticks, nivelRegen));
         jugador.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, ticks, nivelLentitud));
+
+        // Aplicar efecto del mod Cold Sweat en silencio (sin aviso en consola ni chat de admins)
+        if (modEfectoActivado && modEfectoId != null && !modEfectoId.isEmpty()) {
+            World mundo = jugador.getWorld();
+            Boolean estadoOriginal = mundo.getGameRuleValue(GameRule.SEND_COMMAND_FEEDBACK);
+
+            if (estadoOriginal != null && estadoOriginal) {
+                mundo.setGameRule(GameRule.SEND_COMMAND_FEEDBACK, false);
+            }
+
+            String comando = "effect give " + jugador.getName() + " " + modEfectoId + " " + modEfectoDuracion + " " + modEfectoNivel + " true";
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), comando);
+
+            if (estadoOriginal != null && estadoOriginal) {
+                mundo.setGameRule(GameRule.SEND_COMMAND_FEEDBACK, true);
+            }
+        }
 
         jugador.sendMessage(mensajeRelajacion);
         jugador.playSound(jugador.getLocation(), Sound.BLOCK_CAMPFIRE_CRACKLE, 1.0f, 1.0f);
